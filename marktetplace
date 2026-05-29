@@ -1,0 +1,905 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calculadora Marketplace</title>
+  <style>
+    :root {
+      --blue:#1559d1;
+      --yellow:#f4c400;
+      --green:#087d2b;
+      --dark:#1f2937;
+      --bg:#f4f6fb;
+      --card:#ffffff;
+      --muted:#6b7280;
+      --border:#e5e7eb;
+      --danger:#dc2626;
+      --success:#078431;
+      --orange:#f97316;
+      --purple:#7c3aed;
+      --shadow:0 18px 45px rgba(15,23,42,.12);
+      --radius:14px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Inter, Arial, Helvetica, sans-serif;
+      background: radial-gradient(circle at top left, #eef4ff, var(--bg));
+      color: #111827;
+    }
+
+    .app {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 18px;
+    }
+
+    .topbar {
+      display:flex;
+      justify-content:space-between;
+      gap:16px;
+      align-items:center;
+      margin-bottom:18px;
+    }
+
+    .brand {
+      display:flex;
+      flex-direction:column;
+      gap:3px;
+    }
+
+    .brand h1 {
+      margin:0;
+      font-size:24px;
+      letter-spacing:-.04em;
+    }
+
+    .brand p {
+      margin:0;
+      color:var(--muted);
+      font-size:13px;
+    }
+
+    .grid {
+      display:grid;
+      grid-template-columns: 310px minmax(430px, 1fr) 420px;
+      gap:22px;
+      align-items:start;
+    }
+
+    .panel {
+      background:var(--card);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      overflow:hidden;
+      border:1px solid rgba(255,255,255,.8);
+    }
+
+    .panel-header {
+      color:white;
+      padding:14px 18px;
+      font-weight:800;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+    }
+
+    .panel-header.blue { background:linear-gradient(135deg, var(--blue), #073ca5); }
+    .panel-header.yellow { background:linear-gradient(135deg, var(--yellow), #d9a800); color:#fff; }
+    .panel-header.green { background:linear-gradient(135deg, var(--green), #065f22); }
+
+    .panel-body { padding:18px; }
+
+    label {
+      display:block;
+      font-size:12px;
+      font-weight:700;
+      color:#374151;
+      margin-bottom:7px;
+    }
+
+    .hint {
+      font-size:11px;
+      color:var(--muted);
+      margin-top:6px;
+    }
+
+    .field { margin-bottom:16px; }
+
+    input, select {
+      width:100%;
+      border:1px solid var(--border);
+      background:#fff;
+      border-radius:10px;
+      padding:12px 13px;
+      font-size:14px;
+      outline:none;
+      box-shadow:0 4px 12px rgba(15,23,42,.04);
+    }
+
+    input:focus, select:focus {
+      border-color:#2563eb;
+      box-shadow:0 0 0 4px rgba(37,99,235,.12);
+    }
+
+    .segmented {
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:8px;
+    }
+
+    .segmented button, .btn {
+      border:1px solid var(--border);
+      background:#fff;
+      border-radius:10px;
+      padding:11px 10px;
+      cursor:pointer;
+      font-weight:800;
+      color:#374151;
+      transition:.15s ease;
+    }
+
+    .segmented button.active {
+      border-color:#2563eb;
+      background:#eff6ff;
+      color:#1749b6;
+    }
+
+    .btn-primary {
+      background:#16a34a;
+      border-color:#16a34a;
+      color:white;
+      width:100%;
+      margin-top:3px;
+    }
+
+    .btn-dark {
+      background:var(--dark);
+      color:white;
+      border:0;
+      width:100%;
+      margin-top:10px;
+    }
+
+    .btn-red {
+      background:#e11d48;
+      border:0;
+      color:white;
+      font-size:11px;
+      padding:7px 10px;
+      border-radius:8px;
+    }
+
+    .two {
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:12px;
+    }
+
+    .three {
+      display:grid;
+      grid-template-columns:1fr 1fr 1fr;
+      gap:12px;
+    }
+
+    .divider {
+      height:1px;
+      background:var(--border);
+      margin:17px 0;
+    }
+
+    .alert {
+      font-size:12px;
+      font-weight:800;
+      color:var(--danger);
+      display:flex;
+      gap:6px;
+      align-items:center;
+      margin-top:8px;
+    }
+
+    .summary-card {
+      border-radius:12px;
+      padding:15px;
+      margin-bottom:14px;
+      border:1px solid var(--border);
+      background:#fff;
+    }
+
+    .rule {
+      border-color:#fdba74;
+      background:#fff7ed;
+      display:flex;
+      align-items:flex-start;
+      gap:12px;
+    }
+
+    .iconbox {
+      width:34px;
+      height:34px;
+      display:grid;
+      place-items:center;
+      border-radius:9px;
+      background:var(--orange);
+      color:#fff;
+      font-weight:900;
+      flex:none;
+    }
+
+    .mini-title {
+      font-size:11px;
+      font-weight:900;
+      color:#b91c1c;
+      letter-spacing:.04em;
+      text-transform:uppercase;
+      margin-bottom:5px;
+    }
+
+    .rule-text {
+      font-size:13px;
+      font-weight:800;
+      line-height:1.45;
+    }
+
+    .metric {
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:14px;
+    }
+
+    .metric .name {
+      font-size:13px;
+      font-weight:800;
+      color:#374151;
+    }
+
+    .metric .sub {
+      display:block;
+      font-size:11px;
+      color:var(--muted);
+      margin-top:5px;
+      font-weight:600;
+    }
+
+    .metric .value {
+      font-size:26px;
+      font-weight:950;
+      letter-spacing:-.04em;
+      white-space:nowrap;
+    }
+
+    .m-blue { border-color:#93c5fd; background:#eff6ff; }
+    .m-orange { border-color:#fdba74; background:#fff7ed; }
+    .m-purple { border-color:#c4b5fd; background:#f5f3ff; }
+    .m-green { border-color:#86efac; background:#f0fdf4; }
+    .m-red { border-color:#fecaca; background:#fef2f2; }
+
+    .m-blue .value { color:#1d4ed8; }
+    .m-orange .value { color:#c2410c; font-size:18px; }
+    .m-purple .value { color:#7c3aed; }
+    .m-green .value { color:#078431; font-size:20px; }
+    .m-red .value { color:#dc2626; font-size:20px; }
+
+    details {
+      margin-top:10px;
+      background:#f9fafb;
+      border:1px solid var(--border);
+      border-radius:12px;
+      overflow:hidden;
+    }
+
+    summary {
+      padding:13px 15px;
+      cursor:pointer;
+      font-weight:900;
+      background:#111827;
+      color:white;
+      list-style:none;
+      text-align:center;
+    }
+
+    summary::-webkit-details-marker { display:none; }
+
+    .detail-list { padding:14px 15px; }
+
+    .line {
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:16px;
+      padding:9px 0;
+      border-bottom:1px dashed #d1d5db;
+      font-size:13px;
+    }
+
+    .line:last-child { border-bottom:0; }
+    .line strong { color:#111827; }
+    .negative { color:#dc2626 !important; }
+    .positive { color:#078431 !important; }
+
+    .saved-list {
+      display:flex;
+      flex-direction:column;
+      gap:8px;
+      margin-top:10px;
+    }
+
+    .saved-item {
+      border:1px solid var(--border);
+      border-radius:10px;
+      padding:10px;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:10px;
+      background:#fff;
+    }
+
+    .saved-item b {
+      display:block;
+      font-size:12px;
+    }
+
+    .saved-item span {
+      font-size:11px;
+      color:var(--muted);
+    }
+
+    .small-actions {
+      display:flex;
+      gap:6px;
+    }
+
+    .small-btn {
+      border:0;
+      border-radius:8px;
+      padding:7px 9px;
+      cursor:pointer;
+      font-size:11px;
+      font-weight:800;
+    }
+
+    .small-btn.load { background:#dbeafe; color:#1d4ed8; }
+    .small-btn.delete { background:#fee2e2; color:#dc2626; }
+
+    .toast {
+      position:fixed;
+      right:18px;
+      bottom:18px;
+      background:#111827;
+      color:white;
+      padding:12px 14px;
+      border-radius:10px;
+      box-shadow:var(--shadow);
+      opacity:0;
+      transform:translateY(12px);
+      transition:.2s;
+      pointer-events:none;
+      font-size:13px;
+      font-weight:800;
+      z-index:99;
+    }
+
+    .toast.show {
+      opacity:1;
+      transform:translateY(0);
+    }
+
+    @media (max-width: 1100px) {
+      .grid { grid-template-columns:1fr; }
+      .topbar { align-items:flex-start; flex-direction:column; }
+    }
+
+    @media (max-width: 620px) {
+      .app { padding:10px; }
+      .two, .three { grid-template-columns:1fr; }
+      .metric { align-items:flex-start; flex-direction:column; }
+      .metric .value { font-size:24px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <div class="brand">
+        <h1>Calculadora Marketplace</h1>
+        <p>Mercado Livre e Shopee • preço mínimo, promoção, taxas, lucro e detalhamento completo.</p>
+      </div>
+      <button class="btn btn-red" onclick="clearAll()">↻ Limpar</button>
+    </div>
+
+    <div class="grid">
+      <section class="panel">
+        <div class="panel-header blue">▧ Meus Produtos</div>
+        <div class="panel-body">
+          <div class="field">
+            <label>Nome do produto</label>
+            <input id="productName" value="Produto teste" placeholder="Ex: Calça fitness poliamida" />
+          </div>
+
+          <div class="field">
+            <label>Marketplace</label>
+            <select id="marketplace">
+              <option value="ml">Mercado Livre</option>
+              <option value="shopee">Shopee</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label>Tipo</label>
+            <div class="segmented">
+              <button id="type-single" class="active" onclick="setType('single')">Único</button>
+              <button id="type-kit" onclick="setType('kit')">Kit</button>
+            </div>
+          </div>
+
+          <div id="mlOptions">
+            <div class="field">
+              <label>Plano Mercado Livre</label>
+              <div class="segmented">
+                <button id="plan-classico" class="active" onclick="setPlan('classico')">Clássico</button>
+                <button id="plan-premium" onclick="setPlan('premium')">Premium</button>
+              </div>
+            </div>
+
+            <div class="field">
+              <label>Categoria</label>
+              <select id="category">
+                <option value="moda">Moda em geral — 14% / 19%</option>
+                <option value="fitness">Fitness — 12% / 17,5%</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label>Peso total do pacote (kg)</label>
+              <input id="weight" type="number" step="0.01" value="0.20" />
+              <div class="alert">⚠ Necessário para calcular o frete do Mercado Livre.</div>
+            </div>
+          </div>
+
+          <div class="divider"></div>
+
+          <button class="btn btn-primary" onclick="saveProduct()">▧ Salvar Produto</button>
+
+          <div class="saved-list" id="savedList"></div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-header yellow">$ Custos e Lucro</div>
+        <div class="panel-body">
+          <div class="two">
+            <div class="field">
+              <label>Custo do produto unitário (R$)</label>
+              <input id="cost" type="number" step="0.01" value="9.50" />
+              <div class="hint">Quanto custa para adquirir/produzir cada peça.</div>
+            </div>
+            <div class="field">
+              <label>Quantidade de peças</label>
+              <input id="quantity" type="number" step="1" value="1" />
+              <div class="hint">Para kit, informe a quantidade total.</div>
+            </div>
+          </div>
+
+          <div class="two">
+            <div class="field">
+              <label>Lucro desejado (%)</label>
+              <input id="profitPct" type="number" step="0.1" value="15" />
+              <div class="hint">Margem líquida desejada sobre o preço de venda.</div>
+            </div>
+            <div class="field">
+              <label>Embalagem / etiqueta (R$)</label>
+              <input id="packing" type="number" step="0.01" value="0.50" />
+              <div class="hint">Somado ao custo do produto.</div>
+            </div>
+          </div>
+
+          <div class="two">
+            <div class="field">
+              <label>Imposto (%)</label>
+              <input id="taxPct" type="number" step="0.1" value="8" />
+              <div class="hint">Imposto sobre faturamento.</div>
+            </div>
+            <div class="field">
+              <label>Investimento em Ads (%)</label>
+              <input id="adsPct" type="number" step="0.1" value="0" />
+              <div class="hint">Percentual do preço para anúncios.</div>
+            </div>
+          </div>
+
+          <div class="three">
+            <div class="field">
+              <label>Desconto aplicado no preço cheio (%)</label>
+              <input id="promoPct" type="number" step="0.1" value="55" />
+              <div class="hint">Ex: 55% de desconto para chegar no preço necessário.</div>
+            </div>
+            <div class="field">
+              <label>Frete manual (R$)</label>
+              <input id="manualFreight" type="number" step="0.01" value="0" />
+              <div class="hint">Opcional. Se preencher, substitui o frete automático.</div>
+            </div>
+            <div class="field">
+              <label>Preço manual de teste (R$)</label>
+              <input id="manualPrice" type="number" step="0.01" value="" placeholder="Opcional" />
+              <div class="hint">Use para testar lucro em um preço específico.</div>
+            </div>
+          </div>
+
+          <div class="divider"></div>
+
+          <div class="field">
+            <label>Observação da fórmula</label>
+            <div class="hint">
+              O preço necessário é calculado para que o lucro líquido final atinja a margem desejada depois de comissão, frete, imposto, ads, custo do produto e embalagem.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-header green">
+          ▦ Resumo
+          <button class="btn-red" onclick="clearAll()">Limpar</button>
+        </div>
+        <div class="panel-body">
+          <div class="summary-card rule">
+            <div class="iconbox">↯</div>
+            <div>
+              <div class="mini-title">Regra aplicada</div>
+              <div class="rule-text" id="ruleText">—</div>
+            </div>
+          </div>
+
+          <div class="summary-card m-blue">
+            <div class="metric">
+              <div>
+                <span class="name">Preço necessário</span>
+                <span class="sub">Para alcançar a margem líquida desejada</span>
+              </div>
+              <div class="value" id="neededPrice">R$ 0,00</div>
+            </div>
+          </div>
+
+          <div class="summary-card m-orange">
+            <div class="metric">
+              <div>
+                <span class="name">Frete / taxa fixa</span>
+                <span class="sub" id="freightSub">Automático pela regra escolhida</span>
+              </div>
+              <div class="value" id="freightValue">R$ 0,00</div>
+            </div>
+          </div>
+
+          <div class="summary-card m-purple">
+            <div class="metric">
+              <div>
+                <span class="name">Preço cheio com desconto</span>
+                <span class="sub">Após o desconto, chega no preço necessário</span>
+              </div>
+              <div class="value" id="fullPrice">R$ 0,00</div>
+            </div>
+          </div>
+
+          <div class="summary-card m-green" id="profitBox">
+            <div class="metric">
+              <div>
+                <span class="name">Lucro final</span>
+                <span class="sub" id="profitSub">Simulado no preço necessário</span>
+              </div>
+              <div class="value" id="finalProfit">R$ 0,00</div>
+            </div>
+          </div>
+
+          <details open>
+            <summary>⌄ Ver Detalhamento Completo</summary>
+            <div class="detail-list" id="details"></div>
+          </details>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">Salvo</div>
+
+  <script>
+    const $ = id => document.getElementById(id);
+
+    let state = {
+      type: 'single',
+      plan: 'classico'
+    };
+
+    const mlRates = {
+      moda: { classico: 0.14, premium: 0.19, label: 'Moda em geral' },
+      fitness: { classico: 0.12, premium: 0.175, label: 'Fitness' }
+    };
+
+    const mlFreightTable = [
+      [0, 0.3, [5.65,6.55,7.75,12.35,14.35,16.45,18.45,20.95]],
+      [0.3, 0.5, [5.95,6.65,7.85,13.25,15.45,17.65,19.85,22.55]],
+      [0.5, 1, [6.05,6.75,7.95,13.85,16.15,18.45,20.75,23.65]],
+      [1, 1.5, [6.15,6.85,8.05,14.15,16.45,18.85,21.15,24.65]],
+      [1.5, 2, [6.25,6.95,8.15,14.45,16.85,19.25,21.65,24.65]],
+      [2, 3, [6.35,7.95,8.55,15.75,18.35,21.05,23.65,26.25]],
+      [3, 4, [6.45,8.15,8.95,17.05,19.85,22.65,25.55,28.35]],
+      [4, 5, [6.55,8.35,9.75,18.45,21.55,24.65,27.75,30.75]],
+      [5, 6, [6.65,8.55,9.95,25.45,28.55,32.65,35.75,39.75]],
+      [6, 7, [6.75,8.75,10.15,27.05,31.05,36.05,40.05,44.05]],
+      [7, 8, [6.85,8.95,10.35,28.85,33.65,38.45,43.25,48.05]],
+      [8, 9, [6.95,9.15,10.55,29.65,34.55,39.55,44.45,49.35]],
+      [9, 11, [7.05,9.55,10.95,41.25,48.05,54.95,61.75,68.65]],
+      [11, 13, [7.15,9.95,11.35,42.15,49.25,56.25,63.25,70.25]],
+      [13, 15, [7.25,10.15,11.55,45.05,52.45,59.95,67.45,74.95]],
+      [15, 17, [7.35,10.35,11.75,48.55,56.05,63.55,70.75,78.65]],
+      [17, 20, [7.45,10.55,11.95,54.75,63.85,72.95,82.05,91.15]],
+      [20, 25, [7.65,10.95,12.15,64.05,75.05,84.75,95.35,105.95]],
+      [25, 30, [7.75,11.15,12.35,65.95,75.45,85.55,96.25,106.95]],
+      [30, 40, [7.85,11.35,12.55,67.75,78.95,88.95,99.15,107.05]],
+      [40, 50, [7.95,11.55,12.75,70.25,81.05,92.05,102.55,110.75]],
+      [50, 60, [8.05,11.75,12.95,74.95,86.45,98.15,109.35,118.15]],
+      [60, 70, [8.15,11.95,13.15,80.25,92.95,105.05,117.15,126.55]],
+      [70, 80, [8.25,12.15,13.35,83.95,97.05,109.85,122.45,132.25]],
+      [80, 90, [8.35,12.35,13.55,93.25,107.45,122.05,136.05,146.95]],
+      [90, 100, [8.45,12.55,13.75,106.55,123.95,139.55,155.55,167.95]],
+      [100, 125, [8.55,12.75,13.95,119.25,138.05,156.05,173.95,187.95]],
+      [125, 150, [8.65,12.75,14.15,126.55,146.15,165.65,184.65,199.45]],
+      [150, Infinity, [8.75,12.75,14.35,166.15,192.45,217.55,242.55,261.95]]
+    ];
+
+    function money(n) {
+      return (Number(n) || 0).toLocaleString('pt-BR', { style:'currency', currency:'BRL' });
+    }
+
+    function num(id) {
+      return parseFloat($(id).value.toString().replace(',', '.')) || 0;
+    }
+
+    function priceBandIndex(price) {
+      if (price <= 18.99) return 0;
+      if (price <= 48.99) return 1;
+      if (price <= 78.99) return 2;
+      if (price <= 99.99) return 3;
+      if (price <= 119.99) return 4;
+      if (price <= 149.99) return 5;
+      if (price <= 199.99) return 6;
+      return 7;
+    }
+
+    function mlFreight(weight, price) {
+      const row = mlFreightTable.find(r => weight > r[0] && weight <= r[1]) || mlFreightTable[0];
+      return row[2][priceBandIndex(price)];
+    }
+
+    function shopeeRule(price) {
+      if (price <= 79.99) return { pct:0.20, fixed:4, pix:0, label:'Até R$ 79,99 — 20% + R$ 4,00' };
+      if (price <= 99.99) return { pct:0.14, fixed:16, pix:0.05, label:'R$ 80 a R$ 99,99 — 14% + R$ 16,00 | Pix 5%' };
+      if (price <= 199.99) return { pct:0.14, fixed:20, pix:0.05, label:'R$ 100 a R$ 199,99 — 14% + R$ 20,00 | Pix 5%' };
+      if (price <= 499.99) return { pct:0.14, fixed:26, pix:0.05, label:'R$ 200 a R$ 499,99 — 14% + R$ 26,00 | Pix 5%' };
+      return { pct:0.14, fixed:26, pix:0.08, label:'Acima de R$ 500 — 14% + R$ 26,00 | Pix 8%' };
+    }
+
+    function setType(type) {
+      state.type = type;
+      $('type-single').classList.toggle('active', type === 'single');
+      $('type-kit').classList.toggle('active', type === 'kit');
+      calc();
+    }
+
+    function setPlan(plan) {
+      state.plan = plan;
+      $('plan-classico').classList.toggle('active', plan === 'classico');
+      $('plan-premium').classList.toggle('active', plan === 'premium');
+      calc();
+    }
+
+    function baseInputs() {
+      return {
+        marketplace: $('marketplace').value,
+        category: $('category').value,
+        weight: num('weight'),
+        cost: num('cost'),
+        quantity: Math.max(1, Math.round(num('quantity'))),
+        packing: num('packing'),
+        taxPct: num('taxPct') / 100,
+        adsPct: num('adsPct') / 100,
+        profitPct: num('profitPct') / 100,
+        promoPct: num('promoPct') / 100,
+        manualFreight: num('manualFreight'),
+        manualPrice: num('manualPrice')
+      };
+    }
+
+    function calculateAtPrice(price) {
+      const i = baseInputs();
+      const totalProductCost = i.cost * i.quantity;
+      const baseCost = totalProductCost + i.packing;
+      let commissionPct = 0;
+      let fixedFee = 0;
+      let freight = 0;
+      let ruleLabel = '';
+
+      if (i.marketplace === 'ml') {
+        commissionPct = mlRates[i.category][state.plan];
+        freight = i.manualFreight > 0 ? i.manualFreight : mlFreight(i.weight, price);
+        ruleLabel = `Mercado Livre — ${mlRates[i.category].label} — ${state.plan === 'classico' ? 'Clássico' : 'Premium'} — ${(commissionPct * 100).toLocaleString('pt-BR')}%`;
+      } else {
+        const rule = shopeeRule(price);
+        commissionPct = rule.pct;
+        fixedFee = rule.fixed;
+        freight = i.manualFreight > 0 ? i.manualFreight : fixedFee;
+        ruleLabel = `Shopee — ${rule.label}`;
+      }
+
+      const commission = price * commissionPct;
+      const tax = price * i.taxPct;
+      const ads = price * i.adsPct;
+      const finalProfit = price - baseCost - freight - commission - tax - ads;
+      const margin = price > 0 ? finalProfit / price : 0;
+      const targetProfit = price * i.profitPct;
+
+      return { price, ...i, totalProductCost, baseCost, commissionPct, fixedFee, freight, ruleLabel, commission, tax, ads, finalProfit, margin, targetProfit };
+    }
+
+    function solveNeededPrice() {
+      let low = 0.01;
+      let high = 10000;
+      const targetPct = baseInputs().profitPct;
+
+      for (let k = 0; k < 80; k++) {
+        const mid = (low + high) / 2;
+        const r = calculateAtPrice(mid);
+        const desiredProfitValue = mid * targetPct;
+        if (r.finalProfit >= desiredProfitValue) high = mid;
+        else low = mid;
+      }
+      return calculateAtPrice(high);
+    }
+
+    function calc() {
+      const result = solveNeededPrice();
+      const manualPrice = baseInputs().manualPrice;
+      const display = manualPrice > 0 ? calculateAtPrice(manualPrice) : result;
+      const fullPrice = result.promoPct >= 1 ? result.price : result.price / (1 - result.promoPct);
+
+      $('mlOptions').style.display = $('marketplace').value === 'ml' ? 'block' : 'none';
+
+      $('ruleText').innerText = display.ruleLabel;
+      $('neededPrice').innerText = money(result.price);
+      $('freightValue').innerText = money(display.freight);
+      $('fullPrice').innerText = money(fullPrice);
+      $('finalProfit').innerText = money(display.finalProfit);
+      $('profitSub').innerText = manualPrice > 0 ? 'Simulado no preço manual' : 'Simulado no preço necessário';
+      $('freightSub').innerText = $('marketplace').value === 'shopee' ? 'Taxa fixa da faixa Shopee' : 'Frete por peso e faixa de preço';
+
+      $('profitBox').classList.toggle('m-green', display.finalProfit >= 0);
+      $('profitBox').classList.toggle('m-red', display.finalProfit < 0);
+
+      const discountWarning = result.promoPct >= 1 ? '<div class="line"><span>Aviso</span><strong class="negative">Desconto deve ser menor que 100%</strong></div>' : '';
+
+      const lines = [
+        ['Preço usado na simulação', money(display.price)],
+        ['Custo produtos', money(display.totalProductCost)],
+        ['Embalagem / etiqueta', money(display.packing)],
+        [$('marketplace').value === 'shopee' ? 'Taxa fixa Shopee' : 'Frete Mercado Livre', money(display.freight)],
+        [`Comissão (${(display.commissionPct*100).toLocaleString('pt-BR')}%)`, money(display.commission)],
+        [`Imposto (${(display.taxPct*100).toLocaleString('pt-BR')}%)`, money(display.tax)],
+        [`Ads (${(display.adsPct*100).toLocaleString('pt-BR')}%)`, money(display.ads)],
+        ['Lucro líquido', `<strong class="${display.finalProfit >= 0 ? 'positive' : 'negative'}">${money(display.finalProfit)}</strong>`],
+        ['Margem líquida real', `<strong class="${display.margin >= 0 ? 'positive' : 'negative'}">${(display.margin*100).toLocaleString('pt-BR', {maximumFractionDigits:2})}%</strong>`],
+        [`Preço cheio antes do desconto (${(display.promoPct*100).toLocaleString('pt-BR')}%)`, money(fullPrice)],
+        ['Preço final após desconto', money(result.price)]
+      ];
+
+      $('details').innerHTML = discountWarning + lines.map(([a,b]) => `<div class="line"><span>${a}</span><strong>${b}</strong></div>`).join('');
+    }
+
+    function currentPayload() {
+      return {
+        name: $('productName').value || 'Produto sem nome',
+        marketplace: $('marketplace').value,
+        category: $('category').value,
+        type: state.type,
+        plan: state.plan,
+        weight: $('weight').value,
+        cost: $('cost').value,
+        quantity: $('quantity').value,
+        packing: $('packing').value,
+        taxPct: $('taxPct').value,
+        adsPct: $('adsPct').value,
+        profitPct: $('profitPct').value,
+        promoPct: $('promoPct').value,
+        manualFreight: $('manualFreight').value
+      };
+    }
+
+    function saveProduct() {
+      const saved = JSON.parse(localStorage.getItem('calcMarketplaceProducts') || '[]');
+      saved.unshift({ ...currentPayload(), id: Date.now() });
+      localStorage.setItem('calcMarketplaceProducts', JSON.stringify(saved.slice(0, 20)));
+      renderSaved();
+      showToast('Produto salvo');
+    }
+
+    function loadProduct(id) {
+      const saved = JSON.parse(localStorage.getItem('calcMarketplaceProducts') || '[]');
+      const p = saved.find(x => x.id === id);
+      if (!p) return;
+
+      $('productName').value = p.name;
+      $('marketplace').value = p.marketplace;
+      $('category').value = p.category;
+      setType(p.type || 'single');
+      setPlan(p.plan || 'classico');
+      $('weight').value = p.weight;
+      $('cost').value = p.cost;
+      $('quantity').value = p.quantity;
+      $('packing').value = p.packing;
+      $('taxPct').value = p.taxPct;
+      $('adsPct').value = p.adsPct;
+      $('profitPct').value = p.profitPct;
+      $('promoPct').value = p.promoPct;
+      $('manualFreight').value = p.manualFreight || 0;
+      calc();
+      showToast('Produto carregado');
+    }
+
+    function deleteProduct(id) {
+      const saved = JSON.parse(localStorage.getItem('calcMarketplaceProducts') || '[]').filter(x => x.id !== id);
+      localStorage.setItem('calcMarketplaceProducts', JSON.stringify(saved));
+      renderSaved();
+    }
+
+    function renderSaved() {
+      const saved = JSON.parse(localStorage.getItem('calcMarketplaceProducts') || '[]');
+      $('savedList').innerHTML = saved.length ? saved.map(p => `
+        <div class="saved-item">
+          <div>
+            <b>${p.name}</b>
+            <span>${p.marketplace === 'ml' ? 'Mercado Livre' : 'Shopee'} • ${p.quantity} peça(s)</span>
+          </div>
+          <div class="small-actions">
+            <button class="small-btn load" onclick="loadProduct(${p.id})">Abrir</button>
+            <button class="small-btn delete" onclick="deleteProduct(${p.id})">X</button>
+          </div>
+        </div>
+      `).join('') : '<div class="hint">Nenhum produto salvo ainda.</div>';
+    }
+
+    function clearAll() {
+      $('productName').value = 'Produto teste';
+      $('marketplace').value = 'ml';
+      $('category').value = 'moda';
+      $('weight').value = '0.20';
+      $('cost').value = '9.50';
+      $('quantity').value = '1';
+      $('packing').value = '0.50';
+      $('taxPct').value = '8';
+      $('adsPct').value = '0';
+      $('profitPct').value = '15';
+      $('promoPct').value = '55';
+      $('manualFreight').value = '0';
+      $('manualPrice').value = '';
+      setType('single');
+      setPlan('classico');
+      calc();
+    }
+
+    function showToast(msg) {
+      $('toast').innerText = msg;
+      $('toast').classList.add('show');
+      setTimeout(() => $('toast').classList.remove('show'), 1600);
+    }
+
+    document.querySelectorAll('input, select').forEach(el => el.addEventListener('input', calc));
+    document.querySelectorAll('select').forEach(el => el.addEventListener('change', calc));
+
+    renderSaved();
+    calc();
+  </script>
+</body>
+</html>
